@@ -45,3 +45,10 @@
 - **狀態**：`CANDIDATE / DEFERRED`；不是目前 Hot。
 - **Trigger**：真實工程輸出確實需要 constraint reaction／非共線力矩且具獨立力學 oracle、工程收益與新證據，再由 [Issue #134](https://github.com/masini1491/building-envelope-engineering-kb/issues/134) 重新評估。
 - **邊界**：既有合成 SPC／MPC 單軸 PASS 不等於獨立 MPC multiplier、S8R 接觸平衡或一般六分量反力驗證；`MPC_REACTION_RECONSTRUCTION_NOT_ESTABLISHED`。
+
+### 純 Python 鋁板有限元素初篩（KB-CAND-009）
+
+- **狀態**：`CANDIDATE`（Cold，未啟動）。只用此 repository 與 ChatGPT 內建 Python，無需 CalculiX、第三方套件、外部 API 或 GitHub Actions 代算。既有 CalculiX 研究與歷史證據保留，不作為一般 ChatGPT 的執行依賴或備援。
+- **首版範圍**：線彈性、小撓度、四邊固定矩形平鋁板、均布面壓；只輸出中心撓度的研究初篩值。折邊、加勁肋、接觸、植釘、挫屈及強度驗收不納入。此候選獨立於 KB-CAND-007，不以取得實體植釘資料為啟動前提。
+- **Trigger**：另行確認首版輸入、輸出、適用範圍及驗收門檻，取得實作授權後才可轉入 Hot。不因本項登錄自動啟動開發或切換預設入口。
+- **驗收條件**：以獨立 Ritz／解析參考值、網格收斂及荷載比例驗證數值結果；再於全新普通 ChatGPT 聊天室，從固定 GitHub commit 讀取程式，確認交接完整性並以內建 Python 實跑、留存工具輸出。若無 Python、交接或驗證失敗，就停止，不切換外部求解器或冒報已執行。研究初篩通過不構成 ADM 強度或工程驗收。
