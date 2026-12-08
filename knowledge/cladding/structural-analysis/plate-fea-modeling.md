@@ -173,5 +173,6 @@ FEA 不只應讀 panel stress；還應輸出：
 - [Metal Panel Analysis](metal-panel-analysis.md)
 - [Stiffener Analysis](stiffener-analysis.md)
 - [Panel-to-Stiffener Connection](panel-to-stiffener-connection.md)
+- [純 Python 鋁平板中心撓度初篩](../../../scripts/engineering_calc/README.md#純-python-鋁平板中心撓度初篩)（僅四邊固定矩形平板，不作工程驗收）
 
 > 本頁是 solver-independent FEA governance；不綁定特定商用軟體。

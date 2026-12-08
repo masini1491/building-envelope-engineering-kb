@@ -171,6 +171,37 @@ AI-facing `review.py` 支援這個獨立 deterministic screening check_type。�
 `NO_CONDENSATION_IN_THIS_1D_MODEL` 只表示此模型下的局部表面比較，
 **不得**解讀為整窗／間隔條／窗框無結露，亦不評估黴菌、生長條件、時間累積與 ISO 13788／ISO 10211 project compliance。
 
+### 純 Python 鋁平板中心撓度初篩
+
+[plate_bending_screen.py](plate_bending_screen.py) 是獨立的研究初篩入口，不經 `review.py`，只依賴 Python 標準函式庫，不需要 CalculiX、第三方套件、API 或 GitHub Actions 代算。採 Kirchhoff–Love 線彈性薄板、四節點矩形 Bogner–Fox–Schmit 共形有限元素，四邊理想固定（撓度及法向轉角為零），僅接受均布面壓。正值表示沿輸入正壓方向，不代表預設的建物內外方向。輸出只有中心撓度及網格核對資料，不算應力、反力、強度或是否合規。
+
+輸入 JSON 範例（合成案例；不預設材料或荷載）：
+
+```json
+{
+  "model": "four_edges_clamped_uniform_pressure",
+  "units": "N-mm-MPa",
+  "width_mm": 100,
+  "height_mm": 100,
+  "thickness_mm": 3,
+  "youngs_modulus_mpa": 69000,
+  "poisson_ratio": 0.33,
+  "pressure_n_mm2": 0.01
+}
+```
+
+將輸入存為 `input.json`，執行：
+
+```bash
+python -I -S scripts/engineering_calc/plate_bending_screen.py < input.json
+```
+
+- 只接收上述欄位、有限數值、正尺寸及正彈性模數，且須滿足 `0 ≤ ν < 0.5`、長短邊比 ≤ 2、厚度／短邊介於 0.0001 與 0.05。零或負面壓可輸入。
+- 自動以 4×4、8×8、16×16 核對網格。8→16 的相對差須 ≤ 0.5%，且細化差縮小；任一網格的中心撓度絕對值超過厚度 5% 時不回傳結果。這是保守的工具範圍門檻，不是材料降伏或法規判準。
+- 成功為 exit 0、`execution_status=COMPUTED`；拒絕為 exit 2 且無中心撓度。兩者均為 `engineering_acceptance=NOT_ADMITTED`。不支援折邊、加勁肋、植釘、接觸、孔洞、局部載重、大撓度、挫屈或塑性，不切換求解器。
+- 一般 ChatGPT 使用時，固定 repo commit；以同版 GitHub blob SHA 核對交接後的完整程式 bytes，再以內建 Python 實跑。保留來源工具紀錄、實際重算的雜湊、輸入、stdout、stderr、退出碼。若無法完成 bytes 核對或無 Python，停止，不以模型轉述或手算數字替代。本檔案的靜態可讀性或本地測試不代表一般 ChatGPT 的交接已驗收。
+- [數值回歸](../../tests/engineering_calc/test_plate_bending_screen.py)採全域多項式 Ritz（不是第二套 FEM）和獨立積分、解法，核對方板及長短邊比 1.5、2 的合成案例；另驗證荷載比例與拒絕路徑。
+
 ### 非線性 FEA 外部執行 probe（KB-CAND-007）
 
 `calculix_probe.py` 為本 Stage opt-in 外部 CalculiX process wrapper；不是 `review.py` check_type，也不自行產生求解器模型或解析求解結果。只有 caller 已審查本機輸入 deck、所有 include、工作目錄與 solver executable 時才可設 `execute=True`。預設不執行，且即使 process exit code 為 0 亦回報 `PROCESS_EXIT_ZERO_UNVERIFIED`，**不等於 NLGEOM 收斂／工程設計驗證**。沒有 sandbox；不得執行不可信輸入。
