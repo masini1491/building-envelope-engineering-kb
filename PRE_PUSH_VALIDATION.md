@@ -48,9 +48,10 @@ Runtime、dependency、filesystem、network與 materialization capability直接�
    python scripts/build_knowledge_manifests.py
    ```
 
-3. **完整 repository snapshot與必要 Python dependency可用**：以目前 CI baseline做 local-equivalent deterministic validation：
+3. **完整 repository snapshot與必要 Python dependency可用**：以目前 CI baseline做 local-equivalent deterministic validation。一般驗證 job：
 
    ```bash
+   python -m unittest discover -s tests/fea_benchmark/envelope_panels -p "test_u_rib_stud_geometry.py"
    python -m unittest discover -s tests/engineering_calc -p "test_*.py"
    python -m unittest discover -s tests/ai_routing -p "test_*.py"
    python scripts/check_cross_agent_adapters.py
@@ -59,7 +60,16 @@ Runtime、dependency、filesystem、network與 materialization capability直接�
    python scripts/validate_repo.py
    ```
 
-   `validate_repo.py` 的 JSON Schema檢查使用 `jsonschema`；CI current baseline為 Python 3.12。若 local environment缺 dependency，應標示該 check未執行，而不是自行降低 assertion。
+   `validate_repo.py` 的 JSON Schema檢查使用 `jsonschema`；CI current baseline為 Python 3.12。
+
+   二維熱橋數值 backend 為獨立 CI job；在具備對應 dependency 的隔離環境執行：
+
+   ```bash
+   python -m pip install --disable-pip-version-check -r requirements/thermal-bridge.txt
+   python -m unittest discover -s tests/thermal_bridge -p "test_*.py"
+   ```
+
+   若 local environment 缺 dependency 或未執行任一 job，應分別標示未執行的範圍，不得把一般驗證 job 的 PASS 當成完整 CI 重現，也不得自行降低 assertion。
 
 4. **只改特定 tooling／routing surface**：可先跑與 diff直接相關的 targeted check縮短 feedback loop，但 targeted PASS不取代本 Stage／current recipe真正要求的較大 validation scope。
 
@@ -79,7 +89,7 @@ Runtime、dependency、filesystem、network與 materialization capability直接�
 
 ## 持續整合（CI）定位
 
-Current remote enforcement 是 `.github/workflows/validate-repo.yml` 的 **Repository 自動驗證**。它目前在 `main` push／pull request執行與上方 local-equivalent baseline對應的 engineering-calculator tests、AI-routing tests、cross-agent adapter check、knowledge manifest check、AI fast-path check與 repository validation。
+Current remote enforcement 是 `.github/workflows/validate-repo.yml` 的 **Repository 自動驗證**。它目前在 `main` push／pull request執行與上方 local-equivalent baseline對應的 U 型加勁肋與單排植釘幾何測試、engineering-calculator tests、AI-routing tests、cross-agent adapter check、knowledge manifest check、AI fast-path check與 repository validation，以及獨立的二維熱橋數值 backend regression job。其他條件式 CalculiX 研究 workflow 不屬於此一般驗證 baseline。
 
 GitHub Actions 的 run／tested commit／PASS scope與 completion semantics依 selected Playbook `GITHUB_OPERATIONS.md`／`DEBUG_VALIDATION.md`；workflow success 是 remote independent confirmation，不取代 candidate形成前能執行的 deterministic checks。完成 repository mutation 後，仍需 canonical remote read-back證明 current `main` 實際包含 intended bounded change。
 
