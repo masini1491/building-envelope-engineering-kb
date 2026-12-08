@@ -25,6 +25,8 @@ canonical_owner: true
 8. 再把 reactions 傳入 bracket / fastener / anchor design。
 9. 另外檢查 serviceability、glass-edge relative movement 與 splice / sleeve local failure。
 
+已確認符合受限理想模型時，可透過工程計算入口 [`member_multispan_screen`](../../../scripts/engineering_calc/README.md#連續多跨鋁構件初篩member_multispan_screen) 執行 2～6 跨連續直料／橫料的逐案初篩，比較剪力、彎矩、撓度、彎曲應力及支承反力。詳細輸入與適用條件由該入口維護；不支援半剛性接頭、轉動釋放或不明支承，離散情境結果不等於完整荷載包絡，也不構成 ADM 強度驗收或技師簽證。
+
 ## 連續梁（Continuous beam）不等於所有樓板都固定（fixed）
 
 多跨 mullion 可以在若干支點形成 continuous-beam behavior，但「多跨」本身不代表：
