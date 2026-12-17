@@ -7,7 +7,7 @@
 - [`standards/`](standards/)：CNS / ASTM / AAMA-FGIA / ISO 等正式標準的 public metadata / current-edition / status routing dossier。
 - [`government/`](government/)：主管機關、建研所、政府實驗室等公開資料。
 - `manufacturers/`：材料／系統製造商正式且可公開引用的技術資料；需要時再建立。
-- `research/`：公開學術／研究資料；需要時再建立。
+- [`research/`](research/)：公開學術／研究資料。
 - `public-cases/`：只有案例本身已由公開來源揭露且可合法引用時使用。
 - [`github-projects/`](github-projects/)：帷幕牆／建築外殼公開 GitHub 軟體與工程專案索引；一律為 **NON-NORMATIVE implementation reference**。
 

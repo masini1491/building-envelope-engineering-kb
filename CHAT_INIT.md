@@ -20,7 +20,7 @@
 
 1. 只 bounded-read `AGENTS.md` 的 current adoption declaration，取得唯一的 `Playbook baseline`；不要因此完整載入 governance。
 2. Baseline 是 moving ref 時，以最低成本解析足以支持本次 reporting action 的 exact revision；同一 session 已驗證且沒有 material freshness trigger 時可重用。
-3. 直接讀該 revision 的 `REPORTING.md`，套用共通 result-first、scope fidelity、progress integrity、reporting timestamp 與 pre-send contract。
+3. 直接讀該 revision 的 `REPORTING.md`；需要定位時用 `Section Router`，已知章節可直讀。套用共通 result-first、scope fidelity、progress integrity、reporting timestamp 與 pre-send contract。
 4. 這個 reporting-only direct-leaf **不會**啟用 shared `CHAT_INIT.md`、Git／validation／research／Codex execution 或其他 Playbook owners，也不擴張任何 Task／write／execution／completion authority。
 5. 只有 task 需要 KB-specific engineering presentation rule 時，再讀 `AI_RESPONSE_CONTRACT.md`；它只保存 project-specific delta，不是第二份 shared reporting owner。
 
