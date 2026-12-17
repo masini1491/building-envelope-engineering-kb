@@ -115,14 +115,17 @@ Cross-reference 只代表用途相關，不代表 CNS / ASTM / AAMA-FGIA / ISO �
 
 ## 自動驗證
 
-`.github/workflows/validate-repo.yml` 是目前的 remote validation baseline。Workflow 使用 Python 3.12，依序執行：
+`.github/workflows/validate-repo.yml` 是目前的 remote validation baseline。Workflow 使用 Python 3.12。一般驗證 job 依序執行：
 
+- U 型加勁肋與單排植釘幾何測試（`tests/fea_benchmark/envelope_panels/test_u_rib_stud_geometry.py`）
 - engineering calculator tests（`tests/engineering_calc/`）
 - AI routing tests（`tests/ai_routing/`）
 - cross-agent bootstrap adapter check（`scripts/check_cross_agent_adapters.py`）
 - knowledge routing manifest check（`scripts/build_knowledge_manifests.py --check`）
 - AI fast-path regression check（`scripts/check_ai_fastpath.py`）
 - repository integrity validation（`scripts/validate_repo.py`）
+
+獨立的 `thermal_backend` job 安裝 `requirements/thermal-bridge.txt`，並執行 `tests/thermal_bridge/` 的數值回歸。一般驗證的結果不代替該 job。
 
 其中 `scripts/validate_repo.py` 負責 JSON / JSON Schema、Markdown relative links、knowledge verification status / canonical ownership、public-reference privacy、standards dossier metadata / index mapping、繁中 heading lint、architecture / routing integrity 等 repository-level checks。完整 pre-push local recipe 與 shared validation semantics 分別以 [`PRE_PUSH_VALIDATION.md`](PRE_PUSH_VALIDATION.md) 與 declared AI Development Playbook canonical owners 為準。
 
