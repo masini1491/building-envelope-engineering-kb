@@ -21,6 +21,8 @@
 - `scripts/validate_repo.py`
 - `tests/engineering_calc/`
 - `tests/ai_routing/`
+- `tests/fea_benchmark/envelope_panels/test_u_rib_stud_geometry.py`
+- `tests/thermal_bridge/`（獨立數值 backend 所需依賴另列於下方流程）
 
 只有 current diff／validation contract需要時才執行或 materialize 對應 surface；存在工具不代表每次全部必跑。
 
