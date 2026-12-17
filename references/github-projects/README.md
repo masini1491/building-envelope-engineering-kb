@@ -15,6 +15,8 @@
 - [`structural-analysis-and-calculation.md`](structural-analysis-and-calculation.md) — section mechanics、frame / FEA、structural glass、bolt group、traceable calculation rendering。
 - [`structural-connections-and-glass.md`](structural-connections-and-glass.md) — connections / aluminum local mechanics / structural glass 專題，以及 anchor、screw pull-out、structural silicone、point-supported glass 等 research gaps。
 - [`inspection-and-monitoring.md`](inspection-and-monitoring.md) — façade computer vision、defect benchmark、condition monitoring / SHM 與負面軟體案例。
+- [`nonlinear-fea-solver-admission.md`](nonlinear-fea-solver-admission.md) — 非線性 FEA 求解器選型與受限執行證據；不代表工程求解已採納。
+- [`p2-executable-capability-reuse.md`](p2-executable-capability-reuse.md) — 可執行能力重用與權威採納邊界。
 
 ## 使用分級
 
