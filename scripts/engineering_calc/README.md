@@ -121,7 +121,7 @@ python -m scripts.engineering_calc.review input.json
 - 低樓層外牆若要採圖 3.1(a) 註 1 的 10% 折減，需明確設定 `apply_low_slope_wall_reduction = true` 並提供 `roof_slope_deg <= 10`
 - `governing_wind_source = "code"`
 
-`units` 仍為最外層必填。reference data 位於 `references/government/taiwan-wind-code-103-v2.json`；kernel 自動解析 `V10(C) / I / α / zg / GCpi`，並計算 `K(z) / K(h) / q(z) / q(h) / a / GCp`。部分封閉式建築物之正內風壓速度壓，目前明確採 2.2 節允許的 `q(h)`，不在缺少開口高度時猜測 `zh0`。
+`units` 仍為最外層必填。reference data 位於 `references/government/taiwan-wind-code-103-v2.json`；kernel 自動解析 `V10(C) / I / α / zg / GCpi`，並計算 `K(z) / K(h) / q(z) / q(h) / a / GCp`。部分封閉式高層路徑的正內風壓可明確選 `q(zh0)`，須提供經工程師確認的 `opening_top_height_m`；預設 `q(h)` 只作有標記的保守回退，負內風壓仍用 `q(h)`。詳見下方速度壓選擇，不由工具猜測開口高度。
 
 可比較的 reported key 包括：
 
@@ -260,8 +260,15 @@ Stage 40–44 已另以實際 CalculiX CI 對低荷載合成鋁板完成受限�
 - `fastener_group.py`：平面扣件群彈性分配核算。
 - `connection.py`：需求／容量比、bearing、shear/tension 與 thread-engagement arithmetic helper。
 - `audit.py`：乘積鏈與靜力 force balance reconciliation。
-- `wind_pressure.py`：103 年修正版《建築物耐風設計規範及解說》風壓 deterministic kernel；支援 `h > 18 m` 外牆圖 3.2 Zone 4／5，以及 `h <= 18 m` 外牆圖 3.1(a) 與屋頂圖 3.1(b)～(d) Zone 1／2／3。
-- `thermal_bridge_2d.py`：二維 steady-state 熱傳 numerical kernel；接受 caller 已離散的 triangular mesh、逐 element 導熱係數、顯式 fixed-temperature nodes 與 surface-resistance exterior edges。它只回傳 node temperature 與指定 surface-resistance boundary heat flow，不建立 Ψ-value／fRsi／結露或 ISO 10211 project compliance 判定。
+- `wind_pressure.py`：現行 103 年修正版風壓核算入口，涵蓋已列明的外牆與低層屋頂路徑，以及上節界定的 `h > 18 m` 屋頂局部吸力（KB-CAND-008）；不代表完整高層屋頂正風壓能力。
+- `thermal_bridge_2d.py`：二維 steady-state 熱傳 numerical kernel；接受 caller 已離散的 triangular mesh、逐 element 導熱係數、顯式 fixed-temperature nodes 與 surface-resistance exterior edges。求解 kernel 只回傳網格節點溫度及指定表面邊界熱流；需要 Ψ 或 fRsi 時，另依下列後處理契約，不由 kernel 推論結露或合規。
+- [`thermal_bridge_postprocess.py`](thermal_bridge_postprocess.py)：對既有二維熱橋結果做 Ψ、fRsi 的受限後處理；不猜測參考尺寸、熱流／表面邊界或合格門檻，不判定 ISO 10211／13788 合規。
+- [`aluminum_member_capacity_evidence.py`](aluminum_member_capacity_evidence.py)：核對外部容量與荷載證據的身分及完整性，不推導 ADM 設計強度，也不產生工程 PASS。
+- [`glazing_condensation.py`](glazing_condensation.py)：玻璃中央部位的一維結露初篩，不外推整窗。
+- [`member_preliminary_screen.py`](member_preliminary_screen.py)：構件初步篩查；不是正式強度設計。
+- [`member_multispan_screen.py`](member_multispan_screen.py)：受限多跨梁反應核算；不假定未確認的支承條件。
+- [`plate_bending_screen.py`](plate_bending_screen.py)：四邊理想固定薄平板的中心撓度研究初篩，不判定強度或合規。
+- [`calculix_probe.py`](calculix_probe.py)：明確 opt-in 的外部 CalculiX 執行探針；程序退出不等於收斂或工程驗收。
 - `review.py`：AI-facing JSON adapter，統一 invocation、execution status、reported comparison 與 review flags。
 
 一般 deterministic tests 位於 `tests/engineering_calc/`。熱橋 numerical regression 位於 `tests/thermal_bridge/`，只由獨立 CI job 安裝 `requirements/thermal-bridge.txt` 後執行；因此 optional thermal backend 不會擴大既有 repository validation job 的 dependency failure domain。
